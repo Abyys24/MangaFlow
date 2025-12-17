@@ -26,7 +26,7 @@
             <div class="flex items-center gap-8">
                 <a href="{{ route('home') }}" class="flex items-center gap-2">
                     <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">M</div>
-                    <span class="text-xl font-bold tracking-tight text-white">Manga<span class="text-blue-500">Dex</span></span>
+                    <span class="text-xl font-bold tracking-tight text-white">Manga<span class="text-blue-500">Flow</span></span>
                 </a>
                 <div class="hidden md:flex gap-6 text-sm font-medium text-gray-400">
                     <a href="{{ route('home') }}" class="hover:text-white transition">Home</a>

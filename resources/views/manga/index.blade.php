@@ -54,7 +54,7 @@
                               @focus="isOpen = true"
                               @click.outside="isOpen = false"
                               autocomplete="off"
-                              placeholder="Cari manga (min. 3 huruf)..." 
+                              placeholder="Cari manga" 
                               class="w-full bg-gray-800 text-white border border-gray-700 rounded-full py-2 px-5 pl-12 focus:outline-none focus:ring-2 focus:ring-blue-600 focus:border-transparent transition shadow-lg placeholder-gray-500">
                         
                         {{-- Ikon Search --}}
