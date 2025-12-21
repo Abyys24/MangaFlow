@@ -28,7 +28,8 @@ class MangaController extends Controller
             
             return [
                 'id' => $item['id'],
-                'title' => $item['attributes']['title']['en'] ?? 'No Title',
+                // LOGIKA BARU: Cek 'en', jika kosong ambil element pertama array title
+                'title' => $item['attributes']['title']['en'] ?? array_values($item['attributes']['title'])[0] ?? 'No Title',
                 'cover' => $fileName 
                     ? "https://uploads.mangadex.org/covers/{$item['id']}/{$fileName}.256.jpg"
                     : "https://via.placeholder.com/256x384?text=No+Cover", // Fallback jika tidak ada cover
@@ -51,7 +52,7 @@ class MangaController extends Controller
 
         $manga = [
             'id' => $mangaData['id'],
-            'title' => $mangaData['attributes']['title']['en'] ?? 'Tanpa Judul',
+            'title' => $mangaData['attributes']['title']['en'] ?? array_values($mangaData['attributes']['title'])[0] ?? 'Tanpa Judul',
             'description' => $mangaData['attributes']['description']['en'] ?? 'Tidak ada deskripsi',
             'cover' => "https://uploads.mangadex.org/covers/{$mangaData['id']}/{$coverFileName}.512.jpg",
         ];
@@ -116,7 +117,7 @@ class MangaController extends Controller
             
             return [
                 'id' => $item['id'],
-                'title' => $item['attributes']['title']['en'] ?? 'No Title',
+                'title' => $item['attributes']['title']['en'] ?? array_values($item['attributes']['title'])[0] ?? 'No Title',
                 // Gunakan ukuran thumbnail kecil (256px) agar loading cepat
                 'cover' => $fileName 
                     ? "https://uploads.mangadex.org/covers/{$item['id']}/{$fileName}.256.jpg" 

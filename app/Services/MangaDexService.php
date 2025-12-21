@@ -9,11 +9,10 @@ class MangaDexService
 {
     protected $baseUrl = 'https://api.mangadex.org';
 
-    // Tambahkan parameter $title = null
+    // 1. Ambil List Manga (Home & Search)
     public function getMangaList($limit = 20, $offset = 0, $title = null)
     {
-        // PENTING: Cache key harus unik berdasarkan pencarian
-        // Jika user cari "Naruto", kita tidak mau menampilkan cache "One Piece"
+        // Cache key unik
         $cacheKey = "manga_list_" . ($title ? "search_" . md5($title) : "popular") . "_{$offset}";
 
         return Cache::remember($cacheKey, 600, function () use ($limit, $offset, $title) {
@@ -21,45 +20,46 @@ class MangaDexService
             $queryParams = [
                 'limit' => $limit,
                 'offset' => $offset,
-                'includes[]' => 'cover_art',
-                'contentRating[]' => 'safe',
-                'order[followedCount]' => 'desc', // Urutkan dari yang terpopuler
+                // PERBAIKAN: Gunakan array biasa, Laravel akan otomatis format jadi includes[]=...
+                'includes' => ['cover_art'], 
+                'contentRating' => ['safe', 'suggestive'], // Filter konten
+                'order' => ['followedCount' => 'desc'], // Urutkan popularity
             ];
 
-            // Jika ada pencarian, tambahkan parameter title
             if ($title) {
                 $queryParams['title'] = $title;
             }
 
-            // Jangan lupa withoutVerifying() jika di localhost Windows
-            $response = Http::withoutVerifying()->get("{$this->baseUrl}/manga", $queryParams);
-
-            return $response->json();
+            // WAJIB withoutVerifying()
+            return Http::withoutVerifying()->get("{$this->baseUrl}/manga", $queryParams)->json();
         });
     }
 
-    // Ambil Detail Manga & List Chapter
+    // 2. Ambil Detail Manga (Judul, Deskripsi, Cover)
+    public function getMangaDetail($id)
+    {
+        // PERBAIKAN: Tambahkan withoutVerifying() dan perbaiki syntax includes
+        return Http::withoutVerifying()->get("{$this->baseUrl}/manga/{$id}", [
+            'includes' => ['cover_art', 'author', 'artist']
+        ])->json();
+    }
+
+    // 3. Ambil List Chapter (Feed)
     public function getMangaFeed($mangaId)
     {
-        return Http::get("{$this->baseUrl}/manga/{$mangaId}/feed", [
-            'translatedLanguage[]' => 'id', // Filter bahasa Indonesia (atau 'en' untuk Inggris)
-            'order[chapter]' => 'desc',
-            'limit' => 100
+        // PERBAIKAN: Tambahkan withoutVerifying()
+        return Http::withoutVerifying()->get("{$this->baseUrl}/manga/{$mangaId}/feed", [
+            // PERBAIKAN: Ambil 'id' (Indo) DAN 'en' (Inggris) agar tidak kosong
+            'translatedLanguage' => ['id', 'en'], 
+            'order' => ['chapter' => 'desc'],
+            'limit' => 200 // Ambil banyak sekalian
         ])->json();
     }
     
-    // Ambil Halaman Chapter (PENTING)
+    // 4. Ambil Halaman Baca (Gambar per Chapter)
     public function getChapterPages($chapterId)
     {
-        // Endpoint ini disebut "At-Home Server" di MangaDex
-        return Http::get("{$this->baseUrl}/at-home/server/{$chapterId}")->json();
-    }
-
-    public function getMangaDetail($id)
-    {
-        // Mengambil detail manga + cover art + author
-        return Http::get("{$this->baseUrl}/manga/{$id}", [
-            'includes[]' => ['cover_art', 'author']
-        ])->json();
+        // PERBAIKAN: Tambahkan withoutVerifying()
+        return Http::withoutVerifying()->get("{$this->baseUrl}/at-home/server/{$chapterId}")->json();
     }
 }
